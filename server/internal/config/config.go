@@ -20,6 +20,16 @@ type Config struct {
 	LogLevel        string        // LOG_LEVEL: debug, info (default), warn, error
 	PlacesAPIKey    string        // GOOGLE_PLACES_API_KEY, empty = branch search disabled
 	PlacesDailyCap  int           // PLACES_DAILY_LIMIT, default 160 billable calls per KST day (160 x 31 < 5,000 free/month)
+
+	// Admin console (https://yen-back-admin.woohalabs.com). Enabled when all three are set.
+	AdminEmails    string // ADMIN_EMAILS: comma-separated allowlist
+	GoogleClientID string // GOOGLE_CLIENT_ID: OAuth web client used by the console login
+	AdminOrigin    string // ADMIN_ORIGIN: console origin for CORS
+}
+
+// AdminEnabled reports whether /admin/v1 should be served.
+func (c Config) AdminEnabled() bool {
+	return c.AdminEmails != "" && c.GoogleClientID != "" && c.AdminOrigin != ""
 }
 
 // Load reads the configuration from the environment.
@@ -34,6 +44,9 @@ func Load() (Config, error) {
 		LogLevel:        getenv("LOG_LEVEL", "info"),
 		PlacesAPIKey:    os.Getenv("GOOGLE_PLACES_API_KEY"),
 		PlacesDailyCap:  160,
+		AdminEmails:     os.Getenv("ADMIN_EMAILS"),
+		GoogleClientID:  os.Getenv("GOOGLE_CLIENT_ID"),
+		AdminOrigin:     os.Getenv("ADMIN_ORIGIN"),
 	}
 	if v := os.Getenv("PLACES_DAILY_LIMIT"); v != "" {
 		n, err := strconv.Atoi(v)

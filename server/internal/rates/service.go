@@ -56,6 +56,28 @@ type Service struct {
 
 	mu          sync.Mutex
 	lastAttempt time.Time
+
+	// runs keeps the latest collector runs for the admin console (newest first).
+	// Separate lock: record() runs while mu is held.
+	runsMu sync.Mutex
+	runs   []Run
+}
+
+// Run is one collector run outcome kept in memory for the admin console.
+type Run struct {
+	At      time.Time `json:"at"`
+	Status  string    `json:"status"` // ok, empty, error
+	Message string    `json:"message"`
+}
+
+// maxRuns is how many recent runs RecentRuns keeps (about 10 hours at a 30m interval).
+const maxRuns = 20
+
+// RecentRuns returns the latest collector runs since the process started, newest first.
+func (s *Service) RecentRuns() []Run {
+	s.runsMu.Lock()
+	defer s.runsMu.Unlock()
+	return append([]Run(nil), s.runs...)
 }
 
 // NewService creates a Service. now may be nil to use time.Now.
@@ -198,6 +220,12 @@ func (s *Service) IsStale(snap Snapshot) bool {
 }
 
 func (s *Service) record(ctx context.Context, status, msg string) {
+	s.runsMu.Lock()
+	s.runs = append([]Run{{At: s.now().UTC(), Status: status, Message: msg}}, s.runs...)
+	if len(s.runs) > maxRuns {
+		s.runs = s.runs[:maxRuns]
+	}
+	s.runsMu.Unlock()
 	if err := s.store.RecordRun(ctx, status, msg); err != nil {
 		s.log.Warn("record collector run", "err", err)
 	}

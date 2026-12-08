@@ -6,9 +6,11 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
+	"github.com/ggorockee/yen-back/server/internal/admin"
 	"github.com/ggorockee/yen-back/server/internal/config"
 	"github.com/ggorockee/yen-back/server/internal/httpapi"
 	"github.com/ggorockee/yen-back/server/internal/koreaexim"
@@ -89,7 +91,31 @@ func run(cfg config.Config, log *slog.Logger) error {
 	placeSvc := places.NewService(searcher, cfg.PlacesDailyCap, nil).WithObserver(metrics)
 	metrics.RegisterPlacesDailyCalls(placeSvc.CallsToday, cfg.PlacesDailyCap)
 
-	api := httpapi.New(svc, httpapi.Options{InternalToken: cfg.InternalToken, Metrics: metrics, Log: log, Places: placeSvc})
+	opts := httpapi.Options{InternalToken: cfg.InternalToken, Metrics: metrics, Log: log, Places: placeSvc}
+	if cfg.AdminEnabled() {
+		verifier, err := admin.NewGoogleVerifier(ctx, cfg.GoogleClientID)
+		if err != nil {
+			return err
+		}
+		opts.Admin = &httpapi.AdminOptions{
+			Verifier:        verifier,
+			Allowlist:       admin.ParseAllowlist(cfg.AdminEmails),
+			Sessions:        &admin.Sessions{TTL: 12 * time.Hour},
+			Origin:          cfg.AdminOrigin,
+			GoogleClientID:  cfg.GoogleClientID,
+			CookieSecure:    strings.HasPrefix(cfg.AdminOrigin, "https://"),
+			Version:         version,
+			Commit:          commit,
+			StartedAt:       time.Now().UTC(),
+			StoreMode:       map[bool]string{true: "postgres", false: "memory"}[cfg.DatabaseURL != ""],
+			CollectInterval: cfg.CollectInterval,
+			Runs:            svc.RecentRuns,
+			Places:          placeSvc,
+		}
+	} else {
+		log.Warn("admin API disabled (needs ADMIN_EMAILS, GOOGLE_CLIENT_ID and ADMIN_ORIGIN)")
+	}
+	api := httpapi.New(svc, opts)
 	metricsApp := httpapi.NewMetricsApp(metrics)
 
 	errCh := make(chan error, 2)
@@ -97,7 +123,7 @@ func run(cfg config.Config, log *slog.Logger) error {
 	go func() { errCh <- metricsApp.Listen(":" + cfg.MetricsPort) }()
 	log.Info("listening", "port", cfg.Port, "metrics_port", cfg.MetricsPort,
 		"store", map[bool]string{true: "postgres", false: "memory"}[cfg.DatabaseURL != ""],
-		"collect_interval", cfg.CollectInterval.String())
+		"collect_interval", cfg.CollectInterval.String(), "admin", opts.Admin != nil)
 
 	select {
 	case err := <-errCh:

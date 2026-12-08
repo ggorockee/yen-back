@@ -39,6 +39,8 @@ type Options struct {
 	// Places searches chain branches; nil disables /v1/places/search.
 	Places PlaceSearcher
 	Log    *slog.Logger
+	// Admin enables /admin/v1 (admin console); nil disables it.
+	Admin *AdminOptions
 }
 
 // PlaceSearcher is the subset of places.Service the handlers need.
@@ -200,6 +202,10 @@ func New(svc RateService, opt Options) *fiber.App {
 		c.Set(fiber.HeaderCacheControl, "public, max-age=3600")
 		return c.SendString(appAdsTxt)
 	})
+
+	if opt.Admin != nil {
+		mountAdmin(app, svc, m, opt.Log, opt.Admin)
+	}
 
 	internal := app.Group("/internal", requireToken(opt.InternalToken))
 	internal.Post("/collect", func(c *fiber.Ctx) error {
