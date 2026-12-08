@@ -193,6 +193,12 @@ func (s *Service) CallsToday() int {
 	return s.calls
 }
 
+// DailyLimit is the billable-call cap per KST day.
+func (s *Service) DailyLimit() int { return s.dailyLimit }
+
+// Enabled reports whether a Places API key is configured.
+func (s *Service) Enabled() bool { return s.searcher != nil }
+
 // japanBoxes cover the main Japanese islands. A single bounding box would also
 // contain the Korean peninsula, so regional boxes are used; Korea (and Jeju,
 // Ulleungdo, Vladivostok, Taiwan) fall outside all of them.

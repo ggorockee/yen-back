@@ -11,6 +11,7 @@
 | 8080 | GET | /v1/rates/latest | 최신 영업일 환율 (JPY, USD). 저장소가 비어 있으면 즉시 수집 시도 (5분에 1회로 제한) |
 | 8080 | GET | /v1/rules | 면세 제도 상수 (5,000엔, 90일, 세율, 800달러, 출처) |
 | 8080 | POST | /v1/events | 앱 활동 이벤트 집계 (이름·횟수만, 허용 목록 기반) |
+| 8080 | GET, POST | /admin/v1/* | 관리자 콘솔 API (Google 로그인 + ADMIN_EMAILS 세션). ADMIN_EMAILS·GOOGLE_CLIENT_ID·ADMIN_ORIGIN 이 모두 있어야 켜짐. docs/4-관리자/4.1-관리자-콘솔.md |
 | 8080 | POST | /internal/collect | 수동 수집. X-Internal-Token 헤더 필요, INTERNAL_TOKEN 미설정 시 404 |
 | 9090 | GET | /metrics | Prometheus 지표. 외부 라우팅 없음 (ServiceMonitor 전용) |
 
@@ -47,6 +48,9 @@ POST /v1/events 요청 예시 (X-App-Platform, X-App-Version 헤더 함께 전�
 | COLLECT_INTERVAL | (없음) | 앱 내 수집 주기 (예: 30m). 비우면 외부 스케줄러가 /internal/collect 호출 |
 | INTERNAL_TOKEN | (없음) | /internal/* 보호 토큰 |
 | LOG_LEVEL | info | debug, info, warn, error |
+| ADMIN_EMAILS | (없음) | 관리자 이메일 목록 (쉼표) |
+| GOOGLE_CLIENT_ID | (없음) | 관리자 로그인 OAuth 웹 클라이언트 ID |
+| ADMIN_ORIGIN | (없음) | 관리자 콘솔 주소 (CORS) |
 
 ## 수집 동작
 
@@ -78,6 +82,8 @@ kube-prometheus-stack이 ServiceMonitor로 9090/metrics를 30초마다 수집합
 | yenback_exchange_rate_krw | gauge | currency | 최신 환율 (1단위당 원) |
 | yenback_rate_base_date_timestamp_seconds | gauge | | 최신 기준일 |
 | yenback_rate_age_days | gauge | | 기준일 경과일 (-1 = 없음) |
+| yenback_admin_logins_total | counter | result (success, invalid_token, not_allowed, rate_limited) | 관리자 로그인 시도 |
+| yenback_admin_actions_total | counter | action (collect) | 관리자 작업 |
 | go_*, process_* | | | Go 런타임 |
 
 ## 개발

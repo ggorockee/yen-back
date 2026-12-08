@@ -40,6 +40,8 @@ type Metrics struct {
 	rateKRW       *prometheus.GaugeVec
 	placesReqs    *prometheus.CounterVec
 	placesCalls   *prometheus.CounterVec
+	adminLogins   *prometheus.CounterVec
+	adminActions  *prometheus.CounterVec
 
 	baseDate atomic.Int64 // unix seconds of the latest snapshot's base date, 0 = none
 	now      func() time.Time
@@ -114,10 +116,18 @@ func New(version, commit string, now func() time.Time) *Metrics {
 		Help: "Billable Google Places API calls by result (ok, error).",
 	}, []string{"result"})
 
+	m.adminLogins = prometheus.NewCounterVec(prometheus.CounterOpts{
+		Namespace: namespace, Name: "admin_logins_total",
+		Help: "Admin console login attempts by result (success, invalid_token, not_allowed, rate_limited).",
+	}, []string{"result"})
+	m.adminActions = prometheus.NewCounterVec(prometheus.CounterOpts{
+		Namespace: namespace, Name: "admin_actions_total", Help: "Admin console actions (collect).",
+	}, []string{"action"})
+
 	for _, c := range []prometheus.Collector{
 		m.httpRequests, m.httpDuration, m.httpInFlight, m.appRequests, m.appEvents, m.eventsReject,
 		m.collectorRuns, m.upstream, m.collectorDur, m.lastRun, m.lastSuccess, m.rateKRW,
-		m.placesReqs, m.placesCalls,
+		m.placesReqs, m.placesCalls, m.adminLogins, m.adminActions,
 	} {
 		f(c)
 	}
@@ -136,6 +146,10 @@ func New(version, commit string, now func() time.Time) *Metrics {
 	for _, s := range []string{"ok", "limited", "out_of_area", "invalid", "error", "disabled"} {
 		m.placesReqs.WithLabelValues(s)
 	}
+	for _, s := range []string{"success", "invalid_token", "not_allowed", "rate_limited"} {
+		m.adminLogins.WithLabelValues(s)
+	}
+	m.adminActions.WithLabelValues("collect")
 	m.placesCalls.WithLabelValues("ok")
 	m.placesCalls.WithLabelValues("error")
 	for _, s := range []string{"ok", "empty", "error"} {
@@ -249,3 +263,9 @@ func statusClass(code int) string {
 	}
 	return strconv.Itoa(code)
 }
+
+// AdminLogin counts an admin console login attempt.
+func (m *Metrics) AdminLogin(result string) { m.adminLogins.WithLabelValues(result).Inc() }
+
+// AdminAction counts an admin console action.
+func (m *Metrics) AdminAction(action string) { m.adminActions.WithLabelValues(action).Inc() }

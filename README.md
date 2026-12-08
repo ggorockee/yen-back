@@ -6,6 +6,7 @@
 |---|---|
 | server/ | Go 서버. 한국수출입은행 환율 수집·캐시, 제도 상수 API |
 | mobile/ | Flutter 앱 (Android/iOS) |
+| admin/ | 관리자 콘솔 (Nuxt 정적 화면, https://yen-back-admin.woohalabs.com) |
 | docs/planning/ | 기획안 |
 | docs/api/ | 외부 API 명세 (한국수출입은행 환율 API, 인증키 만료 등 운영 주의사항) |
 
