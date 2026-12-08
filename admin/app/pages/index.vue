@@ -170,20 +170,20 @@ const runColor = (s: string) => s === 'ok' ? 'success' : s === 'error' ? 'error'
           <template #header>
             <span class="font-semibold">서버</span>
           </template>
-          <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-            <dt class="text-muted">
+          <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm [&_dd]:break-all">
+            <dt class="text-muted whitespace-nowrap">
               버전
             </dt>
             <dd>{{ status.server.version }} ({{ status.server.commit }})</dd>
-            <dt class="text-muted">
+            <dt class="text-muted whitespace-nowrap">
               시작
             </dt>
             <dd>{{ kstDateTime(status.server.started_at) }} ({{ ago(status.server.started_at) }})</dd>
-            <dt class="text-muted">
+            <dt class="text-muted whitespace-nowrap">
               저장소
             </dt>
             <dd>{{ status.server.store === 'memory' ? '메모리 (재시작하면 환율을 다시 받음)' : status.server.store }}</dd>
-            <dt class="text-muted">
+            <dt class="text-muted whitespace-nowrap">
               자동 수집
             </dt>
             <dd>{{ status.collector.interval_minutes ? `${status.collector.interval_minutes}분마다` : '꺼짐' }}</dd>
@@ -234,28 +234,28 @@ const runColor = (s: string) => s === 'ok' ? 'success' : s === 'error' ? 'error'
               <span class="text-sm text-muted">버전 {{ status.rules.version }}</span>
             </div>
           </template>
-          <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-            <dt class="text-muted">
+          <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm [&_dd]:break-all">
+            <dt class="text-muted whitespace-nowrap">
               시행일
             </dt>
             <dd>{{ status.rules.effective_from }}</dd>
-            <dt class="text-muted">
+            <dt class="text-muted whitespace-nowrap">
               최소 구매액
             </dt>
             <dd>{{ status.rules.min_purchase_excl_tax_yen.toLocaleString('ko-KR') }}엔 (세금 제외, 같은 매장·같은 날)</dd>
-            <dt class="text-muted">
+            <dt class="text-muted whitespace-nowrap">
               세관 확인 기한
             </dt>
             <dd>구매일부터 {{ status.rules.customs_deadline_days }}일</dd>
-            <dt class="text-muted">
+            <dt class="text-muted whitespace-nowrap">
               소비세율
             </dt>
             <dd>{{ status.rules.standard_tax_rate_pct }}% (식품 {{ status.rules.reduced_tax_rate_pct }}%)</dd>
-            <dt class="text-muted">
+            <dt class="text-muted whitespace-nowrap">
               한국 면세 한도
             </dt>
             <dd>{{ status.rules.korea_duty_free_usd }}달러</dd>
-            <dt class="text-muted">
+            <dt class="text-muted whitespace-nowrap">
               앱 공지
             </dt>
             <dd>{{ status.rules.notice || '없음' }}</dd>
