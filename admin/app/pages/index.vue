@@ -56,7 +56,7 @@ const runColor = (s: string) => s === 'ok' ? 'success' : s === 'error' ? 'error'
 </script>
 
 <template>
-  <UContainer class="flex flex-col gap-6 py-8">
+  <UContainer class="flex flex-col gap-4 py-4 sm:gap-6 sm:py-8">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-2xl font-bold">
