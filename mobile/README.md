@@ -30,7 +30,7 @@ AdMob 앱 ID는 Android는 android/gradle.properties의 admobAppId, iOS는 ios/F
 | 플랫폼 | 파일 | 상태 |
 |---|---|---|
 | iOS | ios/Runner/GoogleService-Info.plist | 등록됨. 파일이 없으면 iOS 빌드가 실패함 |
-| Android | android/app/google-services.json | 앱 미등록. Firebase 없이 앱 기본값으로 동작 |
+| Android | android/app/google-services.json | 등록됨(1:1030419924342:android:68d7…). 1.1.0+5(2026-12-13)부터 google-services·Crashlytics Gradle 플러그인 적용 → 파일이 없으면 Android 빌드가 실패함. 받기: `firebase apps:sdkconfig ANDROID 1:1030419924342:android:68d7b949eead594fd2a657 --project yen-back -o android/app/google-services.json`. 1.1.0+4 이하 Android는 Firebase가 시작되지 않아 Remote Config·Analytics·Crashlytics가 없음 |
 
 Remote Config 값은 ../firebase/remoteconfig.template.json에서 관리하고 firebase 디렉터리에서 firebase deploy --only remoteconfig --project yen-back 으로 배포합니다. 키와 앱 기본값은 lib/services/remote_settings.dart에 있습니다.
 
