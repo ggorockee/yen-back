@@ -54,7 +54,7 @@
           "description": "Android 최신 버전 (x.y.z)"
         },
         "android_store_url": {
-          "defaultValue": { "value": "" },
+          "defaultValue": { "value": "https://play.google.com/store/apps/details?id=com.woohalabs.yenback" },
           "valueType": "STRING",
           "description": "Play 프로덕션 공개 후 입력 (비우면 안내하지 않음)"
         },
